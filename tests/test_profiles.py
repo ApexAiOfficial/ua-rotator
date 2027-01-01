@@ -78,6 +78,9 @@ def test_lint_rejects_inconsistent_strings(user_agent, problem):
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.1 Mobile/15E148 Safari/604.1",
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Mobile/15E148 Safari/604.1",
         "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+        # Observed in December 2026 traffic: patch releases on iOS 18.7 and on macOS.
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7.5 Mobile/15E148 Safari/604.1",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3.1 Safari/605.1.15",
     ],
 )
 def test_lint_accepts_safari_patch_releases(user_agent):
@@ -89,6 +92,8 @@ def test_lint_accepts_safari_patch_releases(user_agent):
     [
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.1.2 Mobile/15E148 Safari/604.1",
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26 Mobile/15E148 Safari/604.1",
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6.5 Mobile/15E148 Safari/604.1",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3.1.2 Safari/605.1.15",
     ],
 )
 def test_lint_rejects_malformed_safari_versions(user_agent):
@@ -105,6 +110,13 @@ def test_lint_rejects_malformed_safari_versions(user_agent):
 )
 def test_lint_accepts_chrome_for_ios_real_os_versions(user_agent):
     assert profile_lint.lint_user_agent(user_agent) == []
+
+
+def test_lint_accepts_firefox_for_ios_patch_releases():
+    # Firefox for iOS sends its full app version (firefox-ios UserAgent.swift, AppInfo.appVersion).
+    prefix = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/"
+    assert profile_lint.lint_user_agent(prefix + "162.1.1 Mobile/15E148 Safari/604.1") == []
+    assert profile_lint.lint_user_agent(prefix + "162.1.1.1 Mobile/15E148 Safari/604.1")
 
 
 def test_default_profile_gives_chrome_for_ios_the_real_three_part_os_version():
