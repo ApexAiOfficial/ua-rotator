@@ -23,7 +23,7 @@ from apex_ua_rotator import UserAgentRotator
 bundled = UserAgentRotator.from_bundled_profile()
 chromium_desktop = UserAgentRotator([
     (e.user_agent, e.weight) for e in bundled.entries
-    if "Chrome/" in e.user_agent and "Mobile" not in e.user_agent
+    if "Chrome/" in e.user_agent and "Android" not in e.user_agent
 ])
 
 with sync_playwright() as p:
@@ -33,14 +33,22 @@ with sync_playwright() as p:
     page.goto("https://example.com/")
 ```
 
+The filter excludes `Android` rather than `Mobile`: Chrome on an Android tablet sends no `Mobile` token.
+
 ## Selenium (Chrome)
 
 ```python
 from selenium import webdriver
 from apex_ua_rotator import UserAgentRotator
 
+bundled = UserAgentRotator.from_bundled_profile()
+chromium_desktop = UserAgentRotator([
+    (e.user_agent, e.weight) for e in bundled.entries
+    if "Chrome/" in e.user_agent and "Android" not in e.user_agent
+])
+
 options = webdriver.ChromeOptions()
-options.add_argument(f"--user-agent={UserAgentRotator.from_bundled_profile().select()}")
+options.add_argument(f"--user-agent={chromium_desktop.select()}")
 driver = webdriver.Chrome(options=options)
 ```
 

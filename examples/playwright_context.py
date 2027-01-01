@@ -5,7 +5,7 @@
 
 A browser context carries its own User-Agent, cookies, and storage, so each
 context behaves as one coherent identity. Pick profiles that match the engine
-you launch (here: Chromium-family strings for Chromium), because the browser's
+you launch (here: desktop Chromium-family strings for Chromium), because the browser's
 other signals still come from the real engine.
 """
 
@@ -20,7 +20,7 @@ chromium_only = UserAgentRotator(
     [
         (entry.user_agent, entry.weight)
         for entry in bundled.entries
-        if "Chrome/" in entry.user_agent and "Mobile" not in entry.user_agent
+        if "Chrome/" in entry.user_agent and "Android" not in entry.user_agent
     ]
 )
 
