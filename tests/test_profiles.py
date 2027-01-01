@@ -15,8 +15,8 @@ import profile_lint  # noqa: E402
 import validate_profiles  # noqa: E402
 
 PROFILE_DIR = ROOT / "src" / "apex_ua_rotator" / "profiles"
-DEFAULT = PROFILE_DIR / "global_2026-11-14.json"
-PREVIOUS_DEFAULT = PROFILE_DIR / "global_2026-07-31-r2.json"
+DEFAULT = PROFILE_DIR / "global_2027-01-01.json"
+PREVIOUS_DEFAULTS = (PROFILE_DIR / "global_2026-11-14.json", PROFILE_DIR / "global_2026-07-31-r2.json")
 REVISION_1 = PROFILE_DIR / "global_2026-07-31.json"
 
 
@@ -35,9 +35,28 @@ def test_validator_passes_for_every_bundled_profile(capsys):
 
 
 def test_default_profile_tokens_are_consistent():
-    for path in (DEFAULT, PREVIOUS_DEFAULT):
+    for path in (DEFAULT, *PREVIOUS_DEFAULTS):
         entries = [entry["user_agent"] for entry in load(path)["entries"]]
         assert profile_lint.lint_entries(entries) == {}, path.name
+
+
+def test_default_profile_carries_the_releases_current_on_its_date():
+    """The newest stable releases on the vendors' pages on the snapshot's date (sources in its notes file)."""
+    default = load(DEFAULT)
+    assert default["metadata"]["as_of"] == "2027-01-01"
+    user_agents = "\n".join(entry["user_agent"] for entry in default["entries"])
+    for token in (
+        "Chrome/160.0.0.0 Safari",
+        "Chrome/160.0.0.0 Mobile Safari",
+        "Edg/159.0.0.0",
+        "OPR/142.0.0.0",
+        "Firefox/162.0",
+        "FxiOS/162.1.1",
+        "Version/27.3.1 Safari",
+        "Version/27.3.1 Mobile",
+        "CriOS/160.0.8195.43",
+    ):
+        assert token in user_agents, token
 
 
 def test_lint_catches_the_revision_1_chromeos_token():
@@ -78,6 +97,9 @@ def test_lint_rejects_inconsistent_strings(user_agent, problem):
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.1 Mobile/15E148 Safari/604.1",
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Mobile/15E148 Safari/604.1",
         "Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+        # Observed in December 2026 traffic: patch releases on iOS 18.7 and on macOS.
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7.5 Mobile/15E148 Safari/604.1",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3.1 Safari/605.1.15",
     ],
 )
 def test_lint_accepts_safari_patch_releases(user_agent):
@@ -89,6 +111,8 @@ def test_lint_accepts_safari_patch_releases(user_agent):
     [
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.1.2 Mobile/15E148 Safari/604.1",
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26 Mobile/15E148 Safari/604.1",
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6.5 Mobile/15E148 Safari/604.1",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3.1.2 Safari/605.1.15",
     ],
 )
 def test_lint_rejects_malformed_safari_versions(user_agent):
@@ -105,6 +129,13 @@ def test_lint_rejects_malformed_safari_versions(user_agent):
 )
 def test_lint_accepts_chrome_for_ios_real_os_versions(user_agent):
     assert profile_lint.lint_user_agent(user_agent) == []
+
+
+def test_lint_accepts_firefox_for_ios_patch_releases():
+    # Firefox for iOS sends its full app version (firefox-ios UserAgent.swift, AppInfo.appVersion).
+    prefix = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/"
+    assert profile_lint.lint_user_agent(prefix + "162.1.1 Mobile/15E148 Safari/604.1") == []
+    assert profile_lint.lint_user_agent(prefix + "162.1.1.1 Mobile/15E148 Safari/604.1")
 
 
 def test_default_profile_gives_chrome_for_ios_the_real_three_part_os_version():

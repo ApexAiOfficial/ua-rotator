@@ -91,7 +91,8 @@ apex-ua-rotator profiles
 
 | File | Revision | Notes |
 |---|---|---|
-| `global_2026-11-14.json` | `2026-11-14.1` | Default since 1.4.0. StatCounter October 2026 market model with November 2026 releases and the frozen iOS `18_7` token. |
+| `global_2027-01-01.json` | `2027-01-01.1` | Default since 1.4.2. StatCounter December 2026 market model with the releases current on 1 January 2027. |
+| `global_2026-11-14.json` | `2026-11-14.1` | Default in 1.4.0 and 1.4.1. StatCounter October 2026 market model with November 2026 releases and the frozen iOS `18_7` token. |
 | `global_2026-07-31-r2.json` | `2026-07-31.2` | Default in 1.3.0. Corrects the ChromeOS platform token. |
 | `global_2026-07-31.json` | `2026-07-31.1` | Default through 1.2.1. Kept unchanged for reproducibility. |
 
