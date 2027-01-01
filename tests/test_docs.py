@@ -9,7 +9,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from apex_ua_rotator import UserAgentRotator
+from apex_ua_rotator import DEFAULT_PROFILE_NAME, UserAgentRotator
 
 ROOT = Path(__file__).resolve().parents[1]
 BROWSER_USAGE = (ROOT / "docs" / "BROWSER_USAGE.md").read_text(encoding="utf-8")
@@ -39,3 +39,19 @@ def test_chromium_examples_offer_only_desktop_chromium_identities(name, monkeypa
     assert offered
     unsuitable = {ua for ua in offered if "Chrome/" not in ua or re.search("Android|iPhone|iPad|Mobile", ua)}
     assert unsuitable == set()
+
+
+def test_documents_describe_the_default_profile():
+    rotator = UserAgentRotator.from_bundled_profile()
+    name = DEFAULT_PROFILE_NAME
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"{len(rotator)} internally consistent strings" in readme
+    assert f"""rotator.metadata["as_of"]            # '{rotator.metadata["as_of"]}'""" in readme
+    assert f"The default `{name}`" in readme
+    notes = (ROOT / "src" / "apex_ua_rotator" / "profiles" / name).with_suffix(".md").read_text(encoding="utf-8")
+    assert f"- {len(rotator)} unique User-Agent strings" in notes
+    for banner in ("banner-dark.svg", "banner-light.svg"):
+        svg = (ROOT / "docs" / "assets" / banner).read_text(encoding="utf-8")
+        assert name.removesuffix(".json") in svg
+        shown = re.findall(r">(\d+\.\d\d)%<", svg)
+        assert shown == [f"{entry.weight:.2f}" for entry in rotator.entries[:5]]

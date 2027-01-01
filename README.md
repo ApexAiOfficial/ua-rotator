@@ -32,14 +32,14 @@ from apex_ua_rotator import UserAgentRotator
 
 rotator = UserAgentRotator.from_bundled_profile(policy="per_key")
 rotator.select(key="example.com")   # same value for example.com on every call, e.g.
-# 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36'
+# 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36'
 ```
 
 ## Why UA Rotator
 
 | | |
 |---|---|
-| ⚖️ **Weighted by real usage** | The bundled profile models global desktop, mobile, and tablet browser share: 85 internally consistent strings across Chrome, Safari, Edge, Firefox, and Opera on desktop, Android, and iOS, with weights totaling exactly 100. |
+| ⚖️ **Weighted by real usage** | The bundled profile models global desktop, mobile, and tablet browser share: 101 internally consistent strings across Chrome, Safari, Edge, Firefox, Opera, and Samsung Internet on desktop, Android, and iOS, with weights totaling exactly 100. |
 | 🧷 **Sticky identities** | One identity per request, per process, or per any key you choose: domain, account, cookie jar, proxy. A bounded LRU cache keeps memory flat on large crawls. |
 | 🔁 **Refresh that actually changes** | `refresh()` replaces a blocked identity with a *different* one, and concurrent failures in one scope converge on a single replacement instead of churning. |
 | 🕷️ **Scrapy-native** | The downloader middleware follows Scrapy's request lineage through retries and redirects. It has five scopes, explicit refresh rules, and full stats, and it is tested against Scrapy 2.11 and the latest 2.x. |
@@ -100,7 +100,7 @@ from apex_ua_rotator import UserAgentRotator
 # The bundled, dated global profile; no data file needed.
 rotator = UserAgentRotator.from_bundled_profile()
 rotator.select()                     # weighted pick on every call
-rotator.metadata["as_of"]            # '2026-11-14'
+rotator.metadata["as_of"]            # '2027-01-01'
 
 # Your own weighted list: weights are relative, not percentages.
 custom = UserAgentRotator([("ExampleClient/1.0 desktop", 3), ("ExampleClient/1.0 mobile", 1)])
@@ -238,7 +238,7 @@ A profile is a small, versioned JSON document:
 }
 ```
 
-- **Dated and replaceable.** The default `global_2026-11-14.json` is a market model as of 14 November 2026; `apex-ua-rotator info` reports its age. Snapshots are never edited in place: corrections ship as numbered revisions (revision 1 stays bundled for reproducibility), and new market data ships as new dated files.
+- **Dated and replaceable.** The default `global_2027-01-01.json` is a market model as of 1 January 2027; `apex-ua-rotator info` reports its age. Snapshots are never edited in place: corrections ship as numbered revisions (revision 1 stays bundled for reproducibility), and new market data ships as new dated files.
 - **Strict.** The loader rejects unknown fields, duplicate JSON keys, duplicate or non-ASCII User-Agents, control characters, and non-finite or boolean weights. A [JSON Schema](user_agent_profiles.schema.json) (draft 2020-12) describes the format.
 - **Linted.** [`tools/profile_lint.py`](tools/profile_lint.py) checks every string against how its browser really formats a User-Agent: reduced Chromium versions and frozen platform tokens, Firefox `rv:` agreement, iOS/Safari version alignment, and no crawler or headless tokens.
 

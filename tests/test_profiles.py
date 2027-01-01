@@ -15,8 +15,8 @@ import profile_lint  # noqa: E402
 import validate_profiles  # noqa: E402
 
 PROFILE_DIR = ROOT / "src" / "apex_ua_rotator" / "profiles"
-DEFAULT = PROFILE_DIR / "global_2026-11-14.json"
-PREVIOUS_DEFAULT = PROFILE_DIR / "global_2026-07-31-r2.json"
+DEFAULT = PROFILE_DIR / "global_2027-01-01.json"
+PREVIOUS_DEFAULTS = (PROFILE_DIR / "global_2026-11-14.json", PROFILE_DIR / "global_2026-07-31-r2.json")
 REVISION_1 = PROFILE_DIR / "global_2026-07-31.json"
 
 
@@ -35,9 +35,28 @@ def test_validator_passes_for_every_bundled_profile(capsys):
 
 
 def test_default_profile_tokens_are_consistent():
-    for path in (DEFAULT, PREVIOUS_DEFAULT):
+    for path in (DEFAULT, *PREVIOUS_DEFAULTS):
         entries = [entry["user_agent"] for entry in load(path)["entries"]]
         assert profile_lint.lint_entries(entries) == {}, path.name
+
+
+def test_default_profile_carries_the_releases_current_on_its_date():
+    """The newest stable releases on the vendors' pages on the snapshot's date (sources in its notes file)."""
+    default = load(DEFAULT)
+    assert default["metadata"]["as_of"] == "2027-01-01"
+    user_agents = "\n".join(entry["user_agent"] for entry in default["entries"])
+    for token in (
+        "Chrome/160.0.0.0 Safari",
+        "Chrome/160.0.0.0 Mobile Safari",
+        "Edg/159.0.0.0",
+        "OPR/142.0.0.0",
+        "Firefox/162.0",
+        "FxiOS/162.1.1",
+        "Version/27.3.1 Safari",
+        "Version/27.3.1 Mobile",
+        "CriOS/160.0.8195.43",
+    ):
+        assert token in user_agents, token
 
 
 def test_lint_catches_the_revision_1_chromeos_token():
