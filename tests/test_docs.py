@@ -9,7 +9,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from apex_ua_rotator import DEFAULT_PROFILE_NAME, UserAgentRotator
+from apex_ua_rotator import DEFAULT_PROFILE_NAME, UserAgentRotator, __version__
 
 ROOT = Path(__file__).resolve().parents[1]
 BROWSER_USAGE = (ROOT / "docs" / "BROWSER_USAGE.md").read_text(encoding="utf-8")
@@ -55,3 +55,10 @@ def test_documents_describe_the_default_profile():
         assert name.removesuffix(".json") in svg
         shown = re.findall(r">(\d+\.\d\d)%<", svg)
         assert shown == [f"{entry.weight:.2f}" for entry in rotator.entries[:5]]
+
+
+def test_documented_commands_name_the_current_version():
+    for path, count in (("README.md", 10), ("docs/VALIDATION.md", 6), ("tools/build_release.py", 1)):
+        text = (ROOT / path).read_text(encoding="utf-8")
+        named = re.findall(r"(?:download[ /]v|checkout v|rotator-)(\d+\.\d+\.\d+)", text)
+        assert named == [__version__] * count, path

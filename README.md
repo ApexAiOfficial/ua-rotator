@@ -62,18 +62,18 @@ UA Rotator is distributed through [GitHub Releases](https://github.com/ApexAiOff
 **Wheel (pip):**
 
 ```bash
-python -m pip install "https://github.com/ApexAiOfficial/ua-rotator/releases/download/v1.4.1/apex_ua_rotator-1.4.1-py3-none-any.whl"
+python -m pip install "https://github.com/ApexAiOfficial/ua-rotator/releases/download/v1.4.2/apex_ua_rotator-1.4.2-py3-none-any.whl"
 
 # with the optional Scrapy dependency
-python -m pip install "apex-ua-rotator[scrapy] @ https://github.com/ApexAiOfficial/ua-rotator/releases/download/v1.4.1/apex_ua_rotator-1.4.1-py3-none-any.whl"
+python -m pip install "apex-ua-rotator[scrapy] @ https://github.com/ApexAiOfficial/ua-rotator/releases/download/v1.4.2/apex_ua_rotator-1.4.2-py3-none-any.whl"
 ```
 
-**One-file installer:** download `apex-ua-rotator-1.4.1-one-shot.pyz` from the release, then run:
+**One-file installer:** download `apex-ua-rotator-1.4.2-one-shot.pyz` from the release, then run:
 
 ```bash
-python3 apex-ua-rotator-1.4.1-one-shot.pyz                  # install, verify, smoke-test Scrapy if present
-python3 apex-ua-rotator-1.4.1-one-shot.pyz --install-only
-python3 apex-ua-rotator-1.4.1-one-shot.pyz --verify-payload # check the embedded wheel only
+python3 apex-ua-rotator-1.4.2-one-shot.pyz                  # install, verify, smoke-test Scrapy if present
+python3 apex-ua-rotator-1.4.2-one-shot.pyz --install-only
+python3 apex-ua-rotator-1.4.2-one-shot.pyz --verify-payload # check the embedded wheel only
 ```
 
 The installer checks the embedded wheel's SHA-256 before installing and verifies the result in a fresh interpreter. If you don't know where the file was saved, the [phone and computer locators](launchers/README.md) find the newest valid copy, print its checksum, and run exactly the bytes they checked (`--expect-sha256` pins a release).
@@ -255,8 +255,8 @@ UA Rotator changes **one HTTP header**. It does not coordinate Client Hints, TLS
 - **Releases:** built from a clean `git archive` with a pinned backend and `SOURCE_DATE_EPOCH`. Each release ships `SHA256SUMS` and a validation report, and a workflow re-verifies the assets and rebuilds them from the tag.
 
 ```bash
-gh release download v1.4.1 --repo ApexAiOfficial/ua-rotator --pattern SHA256SUMS --dir published
-git checkout v1.4.1
+gh release download v1.4.2 --repo ApexAiOfficial/ua-rotator --pattern SHA256SUMS --dir published
+git checkout v1.4.2
 python3 tools/build_release.py --out rebuild --compare published/SHA256SUMS   # byte-identical or it fails
 ```
 

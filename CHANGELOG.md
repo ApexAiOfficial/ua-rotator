@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.4.2 — 2027-01-01
+
+Profile refresh. The public Python API is unchanged; only the default profile moves. Pin `global_2026-11-14.json` to keep 1.4.1's output.
+
+### Added
+
+- New default profile `global_2027-01-01.json` (revision `2027-01-01.1`, 101 entries).
+  - **Market shares:** StatCounter's December 2026 worldwide figures.
+  - **Releases:** current as of 1 January 2027: Chrome 158–160, Edge 158–159, Firefox 161–162, Opera 141–142, Safari 26.6–27.3.1 on macOS, Chrome for iOS 159–160 and Firefox for iOS 162.1.1. Safari on iPhone and iPad follows the measured iOS versions, 18.7 to 27.3.
+  - **Patch levels:** taken from a public sample of observed traffic. Every source and its retrieval date are listed in `global_2027-01-01.md`.
+  - **Families:** Samsung Internet on phones and Chrome on ChromeOS return, because a current string could be verified for each.
+
+### Changed
+
+- **Lint:** `tools/profile_lint.py` accepts a patch release in Safari's `Version/` token on macOS (`Version/27.3.1`) and on iOS before 26 (`Version/18.7.5`), and in Firefox for iOS's token (`FxiOS/162.1.1`).
+- `global_2026-11-14.json`, `global_2026-07-31-r2.json` and `global_2026-07-31.json` stay bundled, unchanged.
+
+### Fixed
+
+- **Browser examples:** the Playwright example offered Chrome's Android tablet strings as desktop identities, and the Selenium example could give Chrome any bundled string, including Safari's. Both now offer desktop Chromium-family strings only.
+
 ## 1.4.1 — 2026-11-14
 
 ### Changed
